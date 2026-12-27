@@ -1,7 +1,7 @@
 # t3-cli-orchestrator
 
 > Orchestrator-only Agent Skill for **T3 Code** (native MCP & **ACP-compatible**) — parallel CLI delegation, full-access execution, auto-scaled reasoning effort, and 3-tier lazy fallback.  
-> Same workflow over headless shell for non-T3 tools → [headless-cli-orchestrator](https://github.com/yunyun-page/headless-cli-orchestrator) (only the transport differs: T3 MCP/ACP vs. headless shell).
+> Same workflow, different transport: [mcp-acp-cli-orchestrator](https://github.com/yunyun-page/mcp-acp-cli-orchestrator) (Standard MCP/ACP) · [headless-cli-orchestrator](https://github.com/yunyun-page/headless-cli-orchestrator) (Headless Shell)
 
 <details open>
 <summary><b>🇺🇸 English</b></summary>
@@ -37,7 +37,7 @@ git clone https://github.com/yunyun-page/t3-cli-orchestrator.git ~/.agents/skill
 ## 핵심 요약
 
 - **오케스트레이터 전용 (MCP & ACP 호환)**: T3 Code의 `orchestrator_capabilities` / `delegate_task`로 분석·분할·위임·검수만 수행하며(ACP 연결 CLI 및 `T3_ACP_MCP_CALL` / `acp-mcp-call` 폴백 호환), 구현 코드는 직접 작성하지 않습니다.
-- **동일 작동 · 통신 방식만 분리**: [headless-cli-orchestrator](https://github.com/yunyun-page/headless-cli-orchestrator)와 작동 방식·규칙은 동일하며 통신 계층(T3 MCP/ACP vs. 헤드리스 셸)만 다릅니다.
+- **동일 작동 · 통신 방식만 분리**: [mcp-acp-cli-orchestrator](https://github.com/yunyun-page/mcp-acp-cli-orchestrator)(표준 MCP/ACP) 및 [headless-cli-orchestrator](https://github.com/yunyun-page/headless-cli-orchestrator)(헤드리스 셸)와 작동 방식·규칙은 동일하며 통신 계층만 다릅니다.
 - **풀 권한 & 추론 강도 자동 조절**: `runtimeMode: "full-access"`(상한 초과 시 `"inherit"`)와 작업 난이도별 `low` / `medium` / `high` 자동 매핑(실패 재위임 시 상향, 미지원 모델은 생략)을 적용합니다.
 - **3-Tier Lazy Fallback**: Tier 1 지정 5개 무료 모델(`SKILL.md`) → Tier 2 표준 ID(`fallback-tier2-standard.md`) → Tier 3 Pareto Frontier / 잔여 가용 모델(`fallback-tier3-pareto.md`).
 - **호출**: `/t3-cli-orchestrator`, `$t3-cli-orchestrator`, 또는 *"CLI 워커로 병렬 구현해"*.
