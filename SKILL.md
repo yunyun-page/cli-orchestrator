@@ -44,18 +44,18 @@ Run `orchestrator_capabilities` (plus connected CLIs like `vibe`, excluding Sect
 
 ## 4. Parallel Execution, Guardrails & Failover (All Tiers)
 
-1. **Parallel & Contract-First**: Fan out independent scopes concurrently (`mode: "async"`) with strict file isolation (no overlapping files). Fix shared contracts (paths, exports, types/API signatures) in all prompts—or land shared types first.
+1. **Parallel & Contract-First**: Fan out independent scopes concurrently (`mode: "async"`; cap at **3–5 concurrent workers, 1–2 per model/provider** and queue extras to avoid free-tier `429` bursts) with strict file isolation (no overlapping files). Fix shared contracts (paths, exports, types/API signatures) in all prompts—or land shared types first.
 2. **Mandatory Worker Prompt Guardrails** (embed in every task alongside exact paths, constraints, and Acceptance Criteria):
    * **One-shot only**: No dev servers or `--watch`; run tests one-shot (`CI=true`, `--run`).
    * **Timeouts & clean exit**: Add timeouts (`curl --max-time 15`, `AbortSignal.timeout`) and `-y`/`--yes` on downloads/external commands; leave zero background child processes.
-   * **Strict boundaries**: No Git write commands (`commit`/`checkout`/`reset`/`clean`/`stash`; read-only `status`/`diff` only); no package installs, lockfile/shared-config edits, or full builds unless assigned; do not read `node_modules`, `dist`, `.git`, lockfiles, or binaries; leave no stray temp/debug files.
+   * **Strict boundaries**: No Git write commands (`commit`/`checkout`/`reset`/`clean`/`stash`; read-only `status`/`diff` only); no package installs, lockfile/shared-config edits, or full builds unless assigned; no edits outside workspace, `.env`/secret access, or destructive/external commands (`rm -rf`, `git push`, deploy); do not read `node_modules`, `dist`, `.git`, lockfiles, or binaries; leave no stray temp/debug files.
 3. **Deliverable-First Idle Cut**: If a worker shows no progress/file changes for **2–3 min** or times out, inspect `git status` and target deliverables first. If outputs are complete (only a lingering child process hung), run `task_cancel` and move straight to Verification instead of retrying.
 4. **Failover, Clean Handoff & Blocker Escalation**:
    * **0 retries (disqualify for session)**: `429`, quota/credit exhaustion (`402`/billing), `401`/`403`, unavailable/disconnected model.
    * **Up to 3 retries**: timeout, unresolved hang, `502`/`503`/overloaded, network drop (cancel stale worker first), then disqualify.
-   * **Selective Recovery & Delta Handoff**: Before switching models, inspect `git status`/`git diff` per file—preserve valid completed files, revert/delete only broken half-edits (`git checkout -- <broken-files>`), and give the replacement worker a brief delta: completed files (do not overwrite), remaining items, and prior failure cause.
+   * **Selective Recovery & Delta Handoff**: Before switching models, inspect `git status`/`git diff` per file—preserve valid completed files, revert/delete only broken half-edits on files that were clean before dispatch (never `git checkout` pre-existing dirty user edits), and give the replacement worker a brief delta: completed files (do not overwrite), remaining items, and prior failure cause.
    * **Non-Model Blockers (Stop Failover)**: On external/spec blockers (missing secrets/credentials, ambiguous spec, auth/CAPTCHA wall)—or when **2 different models fail identically on the same non-infra task/env error**—do **not** fail over across more models/tiers. Finish independent parallel tasks, pause tasks dependent on the blocked item, and report completed work, blocker cause, paused items, and needed user action.
-5. **Objective Verification (No Silent No-Ops)**: Never trust `"done"` alone. Verify via `git status` + `git diff --stat` (real edits in assigned files, zero out-of-scope/stray files), then run installs (if needed), build, typecheck, lint, and tests directly. Re-delegate fixes with stepped-up reasoning; report models/levels used and outcome.
+5. **Objective Verification (No Silent No-Ops)**: Never trust `"done"` alone. Verify via `git status` + `git diff --stat` (real edits in assigned files, zero out-of-scope/stray files), then run installs (if needed), build, typecheck, lint, and tests directly. Re-delegate fixes (max **3 fix rounds** per task, stepping up reasoning; report diff + failure log and stop if exceeded); report models/levels used and outcome.
 
 ## 5. Lazy Tier Escalation
 
