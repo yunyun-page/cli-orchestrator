@@ -10,8 +10,8 @@
    * **DeepSeek 4.1 Flash (1214)** (`deepseek-4.1-flash`, `1214`)
    * **Muse Ember 1.1** (`muse-ember-1.1`, `meta/muse-ember-1.1`)
    * **Mistral 5 Nano** (`mistral-5-nano`, `mistral-5-0-nano`)
-2. **Cross-Model Failover**: Follow the Failure Handling & Retry Policy in `SKILL.md` Section 4. When a model is disqualified, immediately re-delegate unfinished tasks to another working model among the remaining designated models.
-3. **Preserve Core Rules & Exclusions**: Strictly enforce role separation (never edit code directly), **Delegation Exclusions (`SKILL.md` Section 2)**, parallel delegation, file isolation, and output review.
+2. **Cross-Model Failover**: Follow the Failure Handling & Retry Policy in `SKILL.md` Section 5. When a model is disqualified, immediately re-delegate unfinished tasks to another working model among the remaining designated models.
+3. **Preserve Core Rules & Settings**: Strictly enforce role separation (never edit code directly), **Delegation Exclusions (`SKILL.md` Section 2)**, **Full-Access Permissions & Auto-Scaled Reasoning Effort (`SKILL.md` Section 4)**, parallel delegation, file isolation, and output review.
 4. **Explicit Reporting**: Briefly note in the final report that execution fell back to Tier 2 standard models because Tier 1 free-tagged models were unavailable.
 
 ## 2. Next-Tier Escalation
