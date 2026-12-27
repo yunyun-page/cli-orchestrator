@@ -13,9 +13,9 @@ Among live models in the `orchestrator_capabilities` / connected CLI catalog alr
 2. **Any Remaining Working Model (Catch-All)**:
    * If no available model matches the Pareto criteria—or all Pareto-ranked candidates fail—immediately fall back to **any remaining responsive non-excluded model** so execution continues without stalling.
 3. **Chain Failover**:
-   * Follow the Failure Handling & Retry Policy in `SKILL.md` Section 4. Whenever a selected Tier 3 model is disqualified, immediately cascade unfinished tasks to the next highest-ranked candidate.
+   * Follow the Failure Handling & Retry Policy in `SKILL.md` Section 5. Whenever a selected Tier 3 model is disqualified, immediately cascade unfinished tasks to the next highest-ranked candidate.
 
 ## 2. Execution & Final Halt Condition
 
-* Proceed immediately under `SKILL.md` rules (role separation, parallel delegation, file isolation, review) and briefly include the **Tier 3 selected CLI, model name(s), and selection rationale** in the final report.
+* Proceed immediately under `SKILL.md` rules (role separation, full-access permissions & auto-scaled reasoning effort per Section 4, parallel delegation, file isolation, review) and briefly include the **Tier 3 selected CLI, model name(s), reasoning effort level(s), and selection rationale** in the final report.
 * **Final Halt**: Stop and report current CLI/model status to the user **only** when zero responsive non-excluded models remain after exhausting all available candidates.
