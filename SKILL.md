@@ -50,10 +50,11 @@ Run `orchestrator_capabilities` (plus connected CLIs like `vibe`, excluding Sect
    * **Timeouts & clean exit**: Add timeouts (`curl --max-time 15`, `AbortSignal.timeout`) and `-y`/`--yes` on downloads/external commands; leave zero background child processes.
    * **Strict boundaries**: No Git write commands (`commit`/`checkout`/`reset`/`clean`/`stash`; read-only `status`/`diff` only); no package installs, lockfile/shared-config edits, or full builds unless assigned; do not read `node_modules`, `dist`, `.git`, lockfiles, or binaries; leave no stray temp/debug files.
 3. **Deliverable-First Idle Cut**: If a worker shows no progress/file changes for **2–3 min** or times out, inspect `git status` and target deliverables first. If outputs are complete (only a lingering child process hung), run `task_cancel` and move straight to Verification instead of retrying.
-4. **Failover & Clean Recovery**:
+4. **Failover, Clean Handoff & Blocker Escalation**:
    * **0 retries (disqualify for session)**: `429`, quota/credit exhaustion (`402`/billing), `401`/`403`, unavailable/disconnected model.
    * **Up to 3 retries**: timeout, unresolved hang, `502`/`503`/overloaded, network drop (cancel stale worker first), then disqualify.
-   * **Partial edits**: Check `git diff` on assigned files before switching models—continue only if clean, else `git checkout -- <assigned-files>` before re-delegating.
+   * **Selective Recovery & Delta Handoff**: Before switching models, inspect `git status`/`git diff` per file—preserve valid completed files, revert/delete only broken half-edits (`git checkout -- <broken-files>`), and give the replacement worker a brief delta: completed files (do not overwrite), remaining items, and prior failure cause.
+   * **Non-Model Blockers (Stop Failover)**: On external/spec blockers (missing secrets/credentials, ambiguous spec, auth/CAPTCHA wall)—or when **2 different models fail identically on the same non-infra task/env error**—do **not** fail over across more models/tiers. Finish independent parallel tasks, pause tasks dependent on the blocked item, and report completed work, blocker cause, paused items, and needed user action.
 5. **Objective Verification (No Silent No-Ops)**: Never trust `"done"` alone. Verify via `git status` + `git diff --stat` (real edits in assigned files, zero out-of-scope/stray files), then run installs (if needed), build, typecheck, lint, and tests directly. Re-delegate fixes with stepped-up reasoning; report models/levels used and outcome.
 
 ## 5. Lazy Tier Escalation
