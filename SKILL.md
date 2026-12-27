@@ -15,7 +15,7 @@ description: >-
 
 # T3 CLI Orchestrator (Tier 1: Free-Tagged Designated Models)
 
-> **Environment**: Built specifically for **T3 Code**. Use T3 Code's `orchestrator_capabilities` to discover connected CLI providers/models and `delegate_task` (`mode: "async"`) for parallel worker delegation (fall back to direct local CLI invocation only when T3 Code orchestration tools are unavailable).
+> **Environment**: Built specifically for **T3 Code** (compatible with both T3 MCP tools and **ACP-connected CLIs / ACP bridge fallback**). Use `orchestrator_capabilities` to discover connected CLI providers/models and `delegate_task` (`mode: "async"`) for parallel worker delegation—using the `T3_ACP_MCP_CALL` / `acp-mcp-call` bridge when MCP tools are not directly exposed, and falling back to direct local CLI invocation only when T3 orchestration is unavailable.
 
 ## 1. Role Separation (Strict Rule)
 
