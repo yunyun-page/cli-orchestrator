@@ -51,16 +51,20 @@ First run `orchestrator_capabilities` (and check connected CLIs including Mistra
 3. **Retry Escalation**: When re-delegating a task after failed verification/tests, step the reasoning effort up by one level (`low → medium → high`) if supported by the model.
 4. **Compatibility Guard**: Always map to the closest valid option value reported by `orchestrator_capabilities`. If a model/provider does not support reasoning/thinking tuning (common on some Flash/Nano models), omit that option cleanly instead of sending an unsupported key.
 
-## 5. Parallel Execution & Failover Rules (All Tiers)
+## 5. Parallel Execution, Worker Guardrails & Failover Rules (All Tiers)
 
-1. **Parallel First**: Delegate independent files, modules, components, and tests concurrently via `delegate_task` (`mode: "async"`) across working worker models.
+1. **Parallel First & Shared Contracts**: Delegate independent files, modules, components, and tests concurrently via `delegate_task` (`mode: "async"`) across working worker models. Lock down shared contracts (exact file paths, export names, type/API signatures) in every parallel prompt—or land shared types/interfaces first—to prevent contract drift.
 2. **File Isolation**: Partition scope strictly so no two workers modify the same file or overlapping code regions simultaneously.
-3. **Complete Specifications**: Give every worker exact target file paths, requirements/constraints, and clear Acceptance Criteria.
-4. **Failure Handling & Retry Policy**:
+3. **Complete Specifications & Mandatory Worker Guardrails**: Give every worker exact target file paths, requirements/constraints, Acceptance Criteria, and embed these non-negotiable rules in every delegated prompt:
+   * **One-Shot Execution Only**: Never run dev servers or `--watch` modes; run tests/checks one-shot only (`CI=true`, `--run`).
+   * **Timeouts, Non-Interactive Flags & Zero Stray Processes**: Include explicit timeouts (`curl --max-time 15`, `AbortSignal.timeout`, etc.) and `-y`/`--yes` on downloads/external commands; leave no background child processes running.
+   * **Strict Boundaries**: Never run Git write commands (`git commit`, `git checkout`, `git reset`, `git clean`, `git stash` — read-only `status`/`diff` only); never install packages, touch lockfiles/shared configs, or run full project builds unless explicitly assigned; never read `node_modules`, `dist`/build outputs, `.git`, lockfiles, or binary files; leave no stray temp/debug files.
+4. **Idle Hang Cut (Deliverable-First)**: If a worker runs idle (no progress or file changes) for **2–3 minutes** or hits a task timeout, **inspect `git status` and expected deliverables first**. If all assigned outputs are already complete (e.g., stuck only on an unclosed child process), cancel the worker (`task_cancel`) and proceed directly to Integration & Review instead of retrying.
+5. **Failure Handling & Clean Failover**:
    * **Immediate disqualification (0 retries)** for this session on: rate limit (`429`), quota/credit exhaustion (`quota exceeded`, `insufficient_quota`, `402`/billing), auth/permission failure (`401`/`403`), or unavailable/disconnected model.
-   * **Transient errors** (timeout, `502`/`503`/overloaded, network drop): retry up to **3 times** (with brief backoff), then disqualify for this session.
-   * On disqualification, immediately switch any unfinished task to another working model in the current tier (check file/diff state first if partial edits occurred).
-5. **Integration & Review**: Verify worker outputs (diffs, run/test results). Re-delegate fixes to the responsible worker when issues arise (stepping up reasoning effort per Section 4), then concisely report the models/levels used and final outcome.
+   * **Transient errors** (timeout, unresolved hang, `502`/`503`/overloaded, network drop): cancel stale worker (`task_cancel`), retry up to **3 times** (with brief backoff), then disqualify for this session.
+   * **Clean Partial-State Recovery**: Before switching an unfinished task to another working model, inspect `git diff` on its assigned files—continue from partial edits only if clean, or revert broken half-edits (`git checkout -- <assigned-files>`) so the replacement worker starts clean.
+6. **Objective Integration & Review (No Silent No-Ops)**: Never trust a `"done"` reply alone. Verify via `git status` and `git diff --stat` that assigned files were actually modified/created with no out-of-scope edits or stray untracked files, then run dependency installs (if needed), build, typecheck, lint, and tests directly as orchestrator. Re-delegate fixes when issues arise (stepping up reasoning effort per Section 4), then concisely report the models/levels used and final outcome.
 
 ## 6. Tier Escalation (Lazy Loading — Auto-Failover Without Pausing)
 
