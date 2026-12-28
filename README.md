@@ -9,7 +9,8 @@
 
 - **One Skill, Auto Transport**: Automatically selects the best transport available in your host—**T3 Code** (`orchestrator_capabilities` / `delegate_task`, MCP & ACP compatible) → **MCP / Direct ACP** (`references/mcp-acp.md`) → **Headless Local Shell CLIs** (`references/headless.md`)—loading only the transport reference you actually need.
 - **Orchestrator-Only**: Analyzes, partitions, delegates, supervises, and verifies — never edits implementation code directly.
-- **Full-Access, Auto Reasoning & Provider Spread**: Enables non-interactive full-access modes, scales `low` / `medium` / `high` reasoning per task (steps up on retry, skips if unsupported), spreads 1 worker per distinct provider first (at most 5 concurrent), and applies transport-aware hang handling, dirty-safe recovery, and max 3 fix rounds.
+- **Full-Access, Auto Reasoning & Provider Spread**: Enables non-interactive full-access modes, scales `low` / `medium` / `high` reasoning per task (steps up on retry, skips if unsupported), spreads 1 worker per distinct provider first (at most 5 concurrent), and applies dirty-safe recovery and max 3 fix rounds.
+- **Unresponsive Worker Handling**: **Path A (T3 async)** — before ending the turn, dispatch all parallel async delegates, then perform one 30–45s batch startup check (`startedAt`/initial activity); if `startedAt` is null or there is no initial activity, immediately `task_cancel` and switch models. After startup is confirmed, wait for completion notifications without repeated polling; on a reported mid-run hang, manually `task_cancel`. **Path B/C (live monitoring)** — apply a 60s startup cutoff and 2–3 min mid-run idle cutoff only when live output/process state is available.
 - **Unified Model Selection & Fallback**: Single `SKILL.md` across all enabled non-excluded providers — globally ranks free-tagged IDs first (preference, not a filter) and randomizes/rotates equally ranked providers: 5 designated models → any remaining responsive model.
 
 ## For AI Agents (URL-Based Setup)
@@ -40,7 +41,8 @@ git clone https://github.com/yunyun-page/cli-orchestrator.git ~/.agents/skills/c
 
 - **단일 스킬 · 전송 계층 자동 감지**: 실행 환경에 따라 **T3 Code**(`orchestrator_capabilities`/`delegate_task`, MCP·ACP 호환) → **MCP / 직접 ACP**(`references/mcp-acp.md`) → **헤드리스 로컬 셸 CLI**(`references/headless.md`) 순으로 자동 선택하며, 필요한 경로 레퍼런스만 조건부 로드합니다.
 - **오케스트레이터 전용**: 분석·분할·위임·감시·검수만 수행하며, 구현 코드를 직접 편집하지 않습니다.
-- **풀 권한 · 추론 자동 조절 · 프로바이더 분산**: 비대화형 풀 권한 실행, 난이도별 `low`/`medium`/`high` 추론 강도 자동 매핑(재위임 시 상향, 미지원 시 생략), 서로 다른 프로바이더 1:1 우선 분산(최대 5개 동시), 전송 계층별 무응답 처리·기존 미커밋 보호·수정 루프 최대 3회 가드레일을 적용합니다.
+- **풀 권한 · 추론 자동 조절 · 프로바이더 분산**: 비대화형 풀 권한 실행, 난이도별 `low`/`medium`/`high` 추론 강도 자동 매핑(재위임 시 상향, 미지원 시 생략), 서로 다른 프로바이더 1:1 우선 분산(최대 5개 동시), 기존 미커밋 보호·수정 루프 최대 3회 가드레일을 적용합니다.
+- **무응답 처리**: **Path A (T3 async)** — 턴 종료 전 모든 병렬 async 위임을 먼저 디스패치한 후 30–45초 1회 배치 시작 확인(`startedAt`/초기 활동); `startedAt=null`이거나 초기 활동이 없으면 즉시 `task_cancel` 및 모델 교체. 시작 확인 후에는 반복 폴링 없이 완료 알림을 기다리고, 실행 중 멈춤 보고 시 수동 `task_cancel`. **Path B/C (live monitoring)** — 라이브 출력·프로세스 상태가 있을 때만 60초 시작 컷 및 2–3분 실행 중 idle 컷 적용.
 - **통합 모델 선택 & 자동 폴백**: 단일 `SKILL.md`에서 모든 비제외 활성 프로바이더 대상 — 무료 태그 우선 정렬(필터 아님) 및 동급 프로바이더 랜덤/순환 배정을 전역 적용해 **지정 5개 모델 → 잔여 가용 모델** 순으로 자동 전환합니다.
 
 ## AI 에이전트용 설치 안내 (링크 전달 시)
