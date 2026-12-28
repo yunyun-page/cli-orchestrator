@@ -66,8 +66,9 @@ Query **all enabled non-excluded providers** (only Section 1 exclusions apply; n
    * **One-shot only**: No dev servers or `--watch`; run tests one-shot (`CI=true`, `--run`).
    * **Timeouts & clean exit**: Add timeouts (`curl --max-time 15`, `AbortSignal.timeout`) and `-y`/`--yes` on downloads/external commands; leave zero lingering background child processes.
    * **Strict boundaries**: No Git write commands (`commit`/`checkout`/`reset`/`clean`/`stash`; read-only `status`/`diff` only); no package installs, lockfile/shared-config edits, or full builds unless assigned; no edits outside workspace, `.env`/secret access, or destructive/external commands (`rm -rf`, `git push`, deploy); do not read `node_modules`, `dist`, `.git`, lockfiles, or binaries; leave no stray temp/debug files.
-3. **Startup & Idle Hang Cut**:
-   * **Startup hang (`60s`, 0 retries)**: If a worker has **0 output, tool calls, or file reads** 60s after launch (even if status shows `"starting"`/`"working"`), cancel immediately (`task_cancel` / `session/cancel` / kill process tree), disqualify that model for this session, and swap to another model.
+3. **Startup & Idle Hang Cut (Transport-Aware)**:
+   * **Path A — T3 async delegate**: There is **no automatic startup timer**. Do not poll `task_status`, sleep, or schedule a watcher while waiting for completion. Wait for the completion/failure notification; on a reported hang, immediately `task_cancel`, disqualify that model for this session, and swap to another model. (`delegate_task.timeoutMs` is wait-only, capped at 45s, and does not cancel the child.)
+   * **Path B/C — live monitoring only**: Apply a **60s startup cutoff (0 retries)** only when the transport exposes live output/process state; otherwise use the reported-hang cancellation rule above.
    * **Mid-run idle cut (`2–3 min`)**: If progress stalls mid-run or a task times out, **inspect `git status` and expected deliverables first**; if outputs are complete (only a lingering child process hung), cancel/terminate cleanly and move straight to Verification instead of retrying.
 4. **Failover, Clean Handoff & Blocker Escalation**:
    * **0 retries (disqualify for session)**: `429`, quota/credit exhaustion (`402`/billing), `401`/`403`, unavailable/disconnected worker/model.
