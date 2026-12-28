@@ -44,7 +44,7 @@ Run `orchestrator_capabilities` (plus connected CLIs like `vibe`, excluding Sect
 
 ## 4. Parallel Execution, Guardrails & Failover (All Tiers)
 
-1. **Parallel & Contract-First**: Fan out independent scopes concurrently (`mode: "async"`; cap at **3–5 concurrent workers, 1–2 per model/provider** and queue extras to avoid free-tier `429` bursts) with strict file isolation (no overlapping files). Fix shared contracts (paths, exports, types/API signatures) in all prompts—or land shared types first.
+1. **Parallel & Contract-First**: Fan out independent scopes concurrently (`mode: "async"`; spread **1 worker per distinct provider/model first**, at most **5 concurrent** total—assign a 2nd concurrent task to a provider only after all distinct working providers are busy, and queue extras to avoid free-tier `429` bursts) with strict file isolation (no overlapping files). Fix shared contracts (paths, exports, types/API signatures) in all prompts—or land shared types first.
 2. **Mandatory Worker Prompt Guardrails** (embed in every task alongside exact paths, constraints, and Acceptance Criteria):
    * **One-shot only**: No dev servers or `--watch`; run tests one-shot (`CI=true`, `--run`).
    * **Timeouts & clean exit**: Add timeouts (`curl --max-time 15`, `AbortSignal.timeout`) and `-y`/`--yes` on downloads/external commands; leave zero background child processes.
