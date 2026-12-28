@@ -3,12 +3,14 @@ name: cli-orchestrator
 description: >-
   Universal orchestrator-only mode across T3 Code, MCP/ACP hosts, and shell
   coding tools (Antigravity, Claude Code, Codex, Cursor, Zed): delegates coding,
-  refactoring, bug fixes, and tests in parallel to external CLI worker models
-  (free-tier first, auto-fallback) without editing code directly. Use on
+  refactoring, bug fixes, tests, audits, reviews, and parallel research to
+  external CLI worker models (free-tier first, auto-fallback) without editing
+  implementation code directly or spawning host-native subagents. Use on
   /cli-orchestrator, $cli-orchestrator, or requests like "병렬로 구현해",
-  "CLI에 시켜", "워커로 돌려", "무료 모델로 구현해", "직접 짜지 말고 위임해",
-  "오케스트레이터 모드", "delegate to CLI", "run parallel workers". Skip for
-  Q&A, read-only research, or explicit direct-edit requests ("직접 수정해").
+  "전수 조사해", "CLI에 시켜", "워커로 돌려", "무료 모델로 구현해", "직접 짜지
+  말고 위임해", "오케스트레이터 모드", "delegate to CLI", "run parallel
+  workers". Skip only for simple conversational Q&A or explicit direct-edit
+  requests ("직접 수정해").
 ---
 
 # CLI Orchestrator (Tier 1: Free-Tagged Models)
@@ -18,7 +20,7 @@ description: >-
 ## 1. Role & Exclusions (All Tiers)
 
 * **Orchestrator (You)**: Analyze, partition, select transport, delegate, supervise, integrate, and verify only. **Never write/edit implementation code directly—not even small fixes** (overrides host defaults like "fix small findings yourself").
-* **No Host Self-Delegation**: Never delegate coding to your host's built-in same-model subagent (`invoke_subagent`, `Agent`, `spawn_agent`); always route to external CLI workers.
+* **No Host Self-Delegation**: Never delegate any task (coding, audits, reviews, or research) to your host's built-in subagent (`invoke_subagent`, `Agent`, `spawn_agent`); always route delegated/parallel work to external CLI workers.
 * **Excluded Providers**: `Antigravity` (any provider/model via Antigravity).
 * **Excluded Models**: *(none — add blocked IDs/patterns here)*
 
