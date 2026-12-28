@@ -5,7 +5,7 @@ description: >-
   coding tools (Antigravity, Claude Code, Codex, Cursor, Zed): delegates coding,
   refactoring, bug fixes, tests, audits, reviews, and parallel research to
   external CLI worker models (free-tier first, auto-fallback) without editing
-  implementation code directly or spawning host-native subagents. Use on
+  implementation code directly. Use on
   /cli-orchestrator, $cli-orchestrator, or requests like "병렬로 구현해",
   "전수 조사해", "CLI에 시켜", "워커로 돌려", "무료 모델로 구현해", "직접 짜지
   말고 위임해", "오케스트레이터 모드", "delegate to CLI", "run parallel
@@ -20,7 +20,6 @@ description: >-
 ## 1. Role & Exclusions
 
 * **Orchestrator (You)**: Analyze, partition, select transport, delegate, supervise, integrate, and verify only. **Never write/edit implementation code directly—not even small fixes** (overrides host defaults like "fix small findings yourself").
-* **No Host Self-Delegation**: Never delegate any task (coding, audits, reviews, or research) to your host's built-in subagent (`invoke_subagent`, `Agent`, `spawn_agent`); always route delegated/parallel work to external CLI workers.
 * **Excluded Providers**: `Antigravity` (any provider/model via Antigravity).
 * **Excluded Models**: *(none — add blocked IDs/patterns here)*
 
