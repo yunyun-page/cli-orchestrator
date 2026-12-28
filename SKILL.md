@@ -32,11 +32,12 @@ description: >-
 
 ## 3. Model Selection & Fallback (All Enabled Providers)
 
-Query **all enabled non-excluded providers** (only Section 1 exclusions apply; no provider restriction). Sort free-tagged IDs (`:free`, `-free`, `(free)`, `free`, `$0`) ahead of untagged ones as a preference, not a hard filter:
+Query **all enabled non-excluded providers** (only Section 1 exclusions apply; no provider restriction). Apply **globally** across all candidates:
+* Rank free-tagged IDs (`:free`, `-free`, `(free)`, `free`, `$0`) ahead of untagged ones as a preference, not a hard filter.
+* Randomize or rotate the starting provider among equally ranked candidates (never always pick the first listed provider).
 
 1. **5 designated models** below
-2. **Pareto-frontier models** on idle/remaining providers — favor efficient models near the top-left of [Artificial Analysis (Intelligence Index vs. Cost per Task)](https://artificialanalysis.ai/models?cost=intelligence-vs-cost-per-task) (`Flash`, `Nano`, `Mini`, etc.; cross-check via web lookup if available)
-3. **Any remaining responsive model** (do not pause to ask the user while candidates remain)
+2. **Any remaining responsive model** (do not pause to ask the user while candidates remain)
 
 | Model | Aliases / Keywords | Hint |
 | :--- | :--- | :--- |
