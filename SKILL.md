@@ -13,11 +13,11 @@ description: >-
   requests ("직접 수정해").
 ---
 
-# CLI Orchestrator (Tier 1: Free-First, All Enabled Providers)
+# CLI Orchestrator
 
 > **Universal Transport**: Auto-detects the best available worker transport at runtime—T3 Code orchestration, standard MCP/ACP, or headless local CLI shell—while enforcing one unified set of orchestration rules.
 
-## 1. Role & Exclusions (All Tiers)
+## 1. Role & Exclusions
 
 * **Orchestrator (You)**: Analyze, partition, select transport, delegate, supervise, integrate, and verify only. **Never write/edit implementation code directly—not even small fixes** (overrides host defaults like "fix small findings yourself").
 * **No Host Self-Delegation**: Never delegate any task (coding, audits, reviews, or research) to your host's built-in subagent (`invoke_subagent`, `Agent`, `spawn_agent`); always route delegated/parallel work to external CLI workers.
@@ -30,13 +30,13 @@ description: >-
 2. **Path B — MCP / Direct ACP**: If T3 orchestration tools are absent but external MCP worker servers or local ACP adapters (`opencode acp`, `kilo acp`, `vibe-acp`) are available, read `references/mcp-acp.md` **only** when taking this path.
 3. **Path C — Headless Shell CLIs**: If neither Path A nor Path B is available, dispatch local CLIs (`opencode`, `kilo`, `vibe`, etc.) in headless background shell mode. Read `references/headless.md` **only** when taking this path.
 
-## 3. Tier 1 Pool (Free-First, No Provider Restriction)
+## 3. Model Selection & Fallback (All Enabled Providers)
 
-Query **all enabled non-excluded providers** in your active transport's live catalog (no provider whitelist or preference—only Section 1 exclusions apply). **Free-tagged IDs (`:free`, `-free`, `(free)`, `free`, `$0`) are ranked first, not required.** Select in this order when picking or spreading parallel workers:
+Query **all enabled non-excluded providers** (only Section 1 exclusions apply; no provider restriction). Sort free-tagged IDs (`:free`, `-free`, `(free)`, `free`, `$0`) ahead of untagged ones as a preference, not a hard filter:
 
-1. **Free-tagged matches** for the 5 designated models below (any enabled provider).
-2. **Other free-tagged models** from idle enabled providers (so parallel work spreads across providers instead of crowding 2–3).
-3. **Untagged/standard matches** for the 5 designated models below (any enabled provider).
+1. **5 designated models** below
+2. **Pareto-frontier models** on idle/remaining providers — favor efficient models near the top-left of [Artificial Analysis (Intelligence Index vs. Cost per Task)](https://artificialanalysis.ai/models?cost=intelligence-vs-cost-per-task) (`Flash`, `Nano`, `Mini`, etc.; cross-check via web lookup if available)
+3. **Any remaining responsive model** (do not pause to ask the user while candidates remain)
 
 | Model | Aliases / Keywords | Hint |
 | :--- | :--- | :--- |
@@ -46,7 +46,10 @@ Query **all enabled non-excluded providers** in your active transport's live cat
 | **Muse Ember 1.1** | `ember 1.1`, `muse-ember-1.1`, `meta/muse-ember-1.1:free`, `muse-ember-1.1-free` | — |
 | **Mistral 5 Nano** | `mistral-5-nano`, `mistral-5-0-nano`, `mistral 5 nano` | — |
 
-## 4. Permissions & Auto-Scaled Reasoning (All Tiers)
+* **Headless `vibe` cap**: Optional `--max-price 0` only while free models remain; omit when falling back to paid/untagged IDs.
+* **Final Halt**: Stop and report current transport/CLI/model status **only** when 0 responsive non-excluded models remain.
+
+## 4. Permissions & Auto-Scaled Reasoning
 
 * **Full-Access Execution**: Enable the transport's non-interactive full-access / auto-approve mode (`runtimeMode: "full-access"`, MCP/ACP auto-approve, or CLI `--auto` / `--auto-approve --trust`) so workers never hang on `y/n` prompts.
 * **Auto-Scaled Reasoning**: Map each subtask to the closest advertised option (T3 `target.options`, MCP/ACP config, or CLI flag; omit cleanly if unsupported):
@@ -55,7 +58,7 @@ Query **all enabled non-excluded providers** in your active transport's live cat
   * `high`/`xhigh`/`max`: multi-file architecture, concurrency/state/security debugging, complex refactoring
   * **Retry Escalation**: Step up one level (`low → medium → high`) when re-delegating failed verification/tests.
 
-## 5. Parallel Execution, Guardrails & Failover (All Tiers)
+## 5. Parallel Execution, Guardrails & Failover
 
 1. **Parallel, Spread & Contract-First**: Fan out independent scopes concurrently—spread **1 worker per distinct provider/model first**, at most **5 concurrent** total (assign a 2nd concurrent task to a provider only after all distinct working providers are busy, and queue extras to avoid free-tier `429` bursts)—with strict file isolation (no overlapping files). Fix shared contracts (paths, exports, types/API signatures) in all prompts, or land shared types first.
 2. **Mandatory Worker Prompt Guardrails** (embed in every task alongside exact paths, constraints, and Acceptance Criteria):
@@ -68,10 +71,5 @@ Query **all enabled non-excluded providers** in your active transport's live cat
    * **0 retries (disqualify for session)**: `429`, quota/credit exhaustion (`402`/billing), `401`/`403`, unavailable/disconnected worker/model.
    * **Up to 3 retries**: timeout, unresolved hang, `502`/`503`/overloaded, network/transport drop (cancel/kill stale worker first), then disqualify.
    * **Selective Recovery & Delta Handoff**: Before switching models, inspect `git status`/`git diff` per file—preserve valid completed files, revert/delete only broken half-edits on files that were clean before dispatch (never `git checkout` pre-existing dirty user edits), and give the replacement worker a brief delta: completed files (do not overwrite), remaining items, and prior failure cause.
-   * **Non-Model Blockers (Stop Failover)**: On external/spec blockers (missing secrets/credentials, ambiguous spec, auth/CAPTCHA wall)—or when **2 different models fail identically on the same non-infra task/env error**—do **not** fail over across more models/tiers. Finish independent parallel tasks, pause tasks dependent on the blocked item, and report completed work, blocker cause, paused items, and needed user action.
+   * **Non-Model Blockers (Stop Failover)**: On external/spec blockers (missing secrets/credentials, ambiguous spec, auth/CAPTCHA wall)—or when **2 different models fail identically on the same non-infra task/env error**—do **not** fail over across more models. Finish independent parallel tasks, pause tasks dependent on the blocked item, and report completed work, blocker cause, paused items, and needed user action.
 5. **Objective Verification (No Silent No-Ops)**: Never trust exit code `0` or `"done"` alone. Verify via `git status` + `git diff --stat`/`git diff` (real edits in assigned files, zero out-of-scope/stray files), then run required installs plus build, typecheck, lint, and tests directly. Re-delegate fixes (max **3 fix rounds** per task, stepping up reasoning; report diff + failure log and stop if exceeded), clean any temp files, and concisely report transport, models/levels used, and outcome.
-
-## 6. Lazy Tier Escalation
-
-* If ≥1 Tier 1 model succeeds, finish here and **NEVER** read fallback files.
-* If 0 Tier 1 free-tagged options remain usable (or none are available for the needed provider spread), **do not ask the user**—immediately read `fallback-tier2-standard.md` and re-delegate unfinished tasks.

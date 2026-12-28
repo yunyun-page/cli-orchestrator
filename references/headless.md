@@ -14,7 +14,7 @@ Probe installed/authenticated CLIs (excluding `SKILL.md` Section 1) and always p
 | **Other CLIs** | `<cli> --help` | Verify headless, auto-approve, model, and reasoning flags from `--help` first |
 
 * **Reasoning Flags**: `opencode` (`-m provider/model#variant`), `kilo` (`--variant <level>`), `vibe` (`--thinking <level>`); omit if unsupported.
-* **Tier 1 Free Cap**: Optionally add `--max-price 0` on `vibe` in Tier 1 (omit in Tier 2/3).
+* **Free Cap**: Optionally add `--max-price 0` on `vibe` only while free models remain; omit when falling back to paid/untagged IDs.
 
 ## 2. Safe Prompt Passing & Background `.log` / `.exit` Monitoring
 

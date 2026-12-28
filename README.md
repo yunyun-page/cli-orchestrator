@@ -1,6 +1,6 @@
 # cli-orchestrator
 
-> Universal orchestrator-only Agent Skill for **T3 Code**, **MCP/ACP hosts**, and **headless shell coding tools** (Antigravity, Claude Code, Codex, Cursor, Zed) — parallel CLI worker delegation, full-access execution, auto-scaled reasoning effort, and 3-tier lazy fallback.
+> Universal orchestrator-only Agent Skill for **T3 Code**, **MCP/ACP hosts**, and **headless shell coding tools** (Antigravity, Claude Code, Codex, Cursor, Zed) — parallel CLI worker delegation, full-access execution, auto-scaled reasoning effort, and automatic model fallback.
 
 <details open>
 <summary><b>🇺🇸 English</b></summary>
@@ -10,7 +10,7 @@
 - **One Skill, Auto Transport**: Automatically selects the best transport available in your host—**T3 Code** (`orchestrator_capabilities` / `delegate_task`, MCP & ACP compatible) → **MCP / Direct ACP** (`references/mcp-acp.md`) → **Headless Local Shell CLIs** (`references/headless.md`)—loading only the transport reference you actually need.
 - **Orchestrator-Only (No Self-Delegation)**: Analyzes, partitions, delegates, supervises, and verifies — never edits implementation code directly and never self-delegates to the host's built-in subagent.
 - **Full-Access, Auto Reasoning & Provider Spread**: Enables non-interactive full-access modes, scales `low` / `medium` / `high` reasoning per task (steps up on retry, skips if unsupported), spreads 1 worker per distinct provider first (at most 5 concurrent), and enforces hang-cut, dirty-safe recovery, and max 3 fix rounds.
-- **3-Tier Lazy Fallback**: Tier 1 free-tagged 5 models (`SKILL.md`) → Tier 2 standard IDs (`fallback-tier2-standard.md`) → Tier 3 Pareto frontier / any working model (`fallback-tier3-pareto.md`).
+- **Unified Model Selection & Fallback**: Single `SKILL.md` across all enabled non-excluded providers — free-tagged IDs ranked ahead as a preference (not a filter): 5 designated models → Pareto frontier → any remaining responsive model.
 
 ## For AI Agents (URL-Based Setup)
 
@@ -41,7 +41,7 @@ git clone https://github.com/yunyun-page/cli-orchestrator.git ~/.agents/skills/c
 - **단일 스킬 · 전송 계층 자동 감지**: 실행 환경에 따라 **T3 Code**(`orchestrator_capabilities`/`delegate_task`, MCP·ACP 호환) → **MCP / 직접 ACP**(`references/mcp-acp.md`) → **헤드리스 로컬 셸 CLI**(`references/headless.md`) 순으로 자동 선택하며, 필요한 경로 레퍼런스만 조건부 로드합니다.
 - **오케스트레이터 전용 (자기 위임 금지)**: 분석·분할·위임·감시·검수만 수행하며, 구현 코드를 직접 편집하거나 호스트 내장 서브에이전트에 자기 위임하지 않습니다.
 - **풀 권한 · 추론 자동 조절 · 프로바이더 분산**: 비대화형 풀 권한 실행, 난이도별 `low`/`medium`/`high` 추론 강도 자동 매핑(재위임 시 상향, 미지원 시 생략), 서로 다른 프로바이더 1:1 우선 분산(최대 5개 동시), 산출물 우선 무응답 컷·기존 미커밋 보호·수정 루프 최대 3회 가드레일을 적용합니다.
-- **3-Tier Lazy Fallback**: Tier 1 지정 5개 무료 모델(`SKILL.md`) → Tier 2 표준 ID(`fallback-tier2-standard.md`) → Tier 3 Pareto Frontier / 잔여 가용 모델(`fallback-tier3-pareto.md`).
+- **통합 모델 선택 & 자동 폴백**: 단일 `SKILL.md`에서 모든 비제외 활성 프로바이더 대상 — 무료 태그는 필터가 아닌 정렬 우선순위로 두고 **지정 5개 모델 → Pareto Frontier → 잔여 가용 모델** 순으로 자동 전환합니다.
 
 ## AI 에이전트용 설치 안내 (링크 전달 시)
 
