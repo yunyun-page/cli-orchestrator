@@ -13,7 +13,7 @@ description: >-
   requests ("직접 수정해").
 ---
 
-# CLI Orchestrator (Tier 1: Free-Tagged Models)
+# CLI Orchestrator (Tier 1: Free-First, All Enabled Providers)
 
 > **Universal Transport**: Auto-detects the best available worker transport at runtime—T3 Code orchestration, standard MCP/ACP, or headless local CLI shell—while enforcing one unified set of orchestration rules.
 
@@ -30,9 +30,13 @@ description: >-
 2. **Path B — MCP / Direct ACP**: If T3 orchestration tools are absent but external MCP worker servers or local ACP adapters (`opencode acp`, `kilo acp`, `vibe-acp`) are available, read `references/mcp-acp.md` **only** when taking this path.
 3. **Path C — Headless Shell CLIs**: If neither Path A nor Path B is available, dispatch local CLIs (`opencode`, `kilo`, `vibe`, etc.) in headless background shell mode. Read `references/headless.md` **only** when taking this path.
 
-## 3. Tier 1 Pool (Free-Tagged Among 5 Designated Models)
+## 3. Tier 1 Pool (Free-First, No Provider Restriction)
 
-Query your active transport's live catalog (excluding Section 1), then prioritize **explicitly free-tagged IDs (`:free`, `-free`, `(free)`, `free`, `$0`)** matching:
+Query **all enabled non-excluded providers** in your active transport's live catalog (no provider whitelist or preference—only Section 1 exclusions apply). **Free-tagged IDs (`:free`, `-free`, `(free)`, `free`, `$0`) are ranked first, not required.** Select in this order when picking or spreading parallel workers:
+
+1. **Free-tagged matches** for the 5 designated models below (any enabled provider).
+2. **Other free-tagged models** from idle enabled providers (so parallel work spreads across providers instead of crowding 2–3).
+3. **Untagged/standard matches** for the 5 designated models below (any enabled provider).
 
 | Model | Aliases / Keywords | Hint |
 | :--- | :--- | :--- |
@@ -40,7 +44,7 @@ Query your active transport's live catalog (excluding Section 1), then prioritiz
 | **Kimi 3.2 Flash** | `kimi 3.2 flash`, `kimi-3.2-flash`, `kimi-k3.2-flash` | — |
 | **DeepSeek 4.1 Flash (1214)** | `deepseek 4.1 flash`, `deepseek-4.1-flash`, `1214` | Prefer `1214` |
 | **Muse Ember 1.1** | `ember 1.1`, `muse-ember-1.1`, `meta/muse-ember-1.1:free`, `muse-ember-1.1-free` | — |
-| **Mistral 5 Nano** | `mistral-5-nano`, `mistral-5-0-nano`, `mistral 5 nano` | Prefer `vibe` / `vibe-acp` |
+| **Mistral 5 Nano** | `mistral-5-nano`, `mistral-5-0-nano`, `mistral 5 nano` | — |
 
 ## 4. Permissions & Auto-Scaled Reasoning (All Tiers)
 
@@ -70,4 +74,4 @@ Query your active transport's live catalog (excluding Section 1), then prioritiz
 ## 6. Lazy Tier Escalation
 
 * If ≥1 Tier 1 model succeeds, finish here and **NEVER** read fallback files.
-* If 0 Tier 1 models remain usable (startup or mid-run), **do not ask the user**—immediately read `fallback-tier2-standard.md` and re-delegate unfinished tasks.
+* If 0 Tier 1 free-tagged options remain usable (or none are available for the needed provider spread), **do not ask the user**—immediately read `fallback-tier2-standard.md` and re-delegate unfinished tasks.
