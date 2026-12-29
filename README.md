@@ -10,7 +10,7 @@
 - **One Skill, Auto Transport**: Automatically selects the best transport available in your host—**T3 Code** (`orchestrator_capabilities` / `delegate_task`, MCP & ACP compatible) → **MCP / Direct ACP** (`references/mcp-acp.md`) → **Headless Local Shell CLIs** (`references/headless.md`)—loading only the transport reference you actually need.
 - **Orchestrator-Only (No Self-Delegation)**: Analyzes, partitions, delegates, supervises, and verifies — never edits implementation code directly and never self-delegates to the host's built-in subagent.
 - **Full-Access, Auto Reasoning & Provider Spread**: Enables non-interactive full-access modes, scales `low` / `medium` / `high` reasoning per task (steps up on retry, skips if unsupported), spreads 1 worker per distinct provider first (at most 5 concurrent), and enforces hang-cut, dirty-safe recovery, and max 3 fix rounds.
-- **Unified Model Selection & Fallback**: Single `SKILL.md` across all enabled non-excluded providers — globally ranks free-tagged IDs first (preference, not a filter) and randomizes/rotates equally ranked providers: 3 designated models → any remaining responsive model.
+- **Unified Model Selection & Fallback**: Single `SKILL.md` across all enabled non-excluded providers — globally ranks free-tagged IDs first (preference, not a filter) and randomizes/rotates equally ranked providers: 1 designated model → any remaining responsive model.
 
 ## For AI Agents (URL-Based Setup)
 
