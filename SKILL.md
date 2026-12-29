@@ -36,13 +36,11 @@ Query **all enabled non-excluded providers** (only Section 1 exclusions apply; n
 * Rank free-tagged IDs (`:free`, `-free`, `(free)`, `free`, `$0`) ahead of untagged ones as a preference, not a hard filter.
 * Randomize or rotate the starting provider among equally ranked candidates (never always pick the first listed provider).
 
-1. **3 designated models** below
+1. **1 designated model** below
 2. **Any remaining responsive model** (do not pause to ask the user while candidates remain)
 
 | Model | Aliases / Keywords | Hint |
 | :--- | :--- | :--- |
-| **Hy4.1 Flash** | `hy4.1-flash`, `tencent/Hy4.1-flash`, `hy4.1` | — |
-| **Muse Ember 1.1** | `ember 1.1`, `muse-ember-1.1`, `meta/muse-ember-1.1:free`, `muse-ember-1.1-free` | — |
 | **DeepSeek 4.1 Flash (1214)** | `deepseek 4.1 flash`, `deepseek-4.1-flash`, `1214` | Prefer `1214` |
 
 * **Headless `vibe` cap**: Optional `--max-price 0` only while free models remain; omit when falling back to paid/untagged IDs.
